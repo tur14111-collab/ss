@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة الكراتين 📦</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Cairo', 'sans-serif'] }
+          }
+        }
+      }
+    </script>
+
+    <style>
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result-card {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen py-8 px-4">
+
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="text-6xl mb-4">📦</div>
+            <h1 class="text-4xl font-extrabold text-gray-800 mb-2">حاسبة الكراتين</h1>
+            <p class="text-gray-600 text-lg">الصق قائمة الطلبات وشوف الإجمالي فوراً ⚡</p>
+        </div>
+
+        <!-- Input Section -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-6">
+            <label class="block text-lg font-bold text-gray-700 mb-3">📝 الصق البيانات هنا:</label>
+            <textarea 
+                id="inputText" 
+                rows="12"
+                placeholder="مثال:
+دارس✅
+اصفر 15
+اكياس 15
+
+عبدالله الشيخ✅
+اصفر 15
+احمر 5
+اكياس 5
+
+رشيد✅
+اكياس 15
+هندي 10"
+                class="w-full border-2 border-gray-300 rounded-xl p-4 text-base focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all font-normal resize-none"
+            ></textarea>
+            
+            <div class="flex gap-3 mt-4">
+                <button 
+                    onclick="calculate()" 
+                    class="flex-1 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold py-3 px-6 rounded-xl hover:from-blue-600 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                >
+                    🧮 احسب الإجمالي
+                </button>
+                <button 
+                    onclick="clearAll()" 
+                    class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-6 rounded-xl transition-all"
+                >
+                    🗑️ مسح
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="hidden">
+            
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+                
+                <!-- Yellow -->
+                <div class="result-card bg-white rounded-xl p-5 shadow-lg border-r-4 border-yellow-400" style="animation-delay: 0.1s">
+                    <div class="text-3xl mb-2">🟡</div>
+                    <div class="text-sm text-gray-500 font-semibold mb-1">أصفر</div>
+                    <div id="yellowCount" class="text-2xl font-extrabold text-gray-800">0</div>
+                    <div class="text-xs text-gray-400 mt-1">كرتون</div>
+                </div>
+
+                <!-- Red -->
+                <div class="result-card bg-white rounded-xl p-5 shadow-lg border-r-4 border-red-400" style="animation-delay: 0.15s">
+                    <div class="text-3xl mb-2">🔴</div>
+                    <div class="text-sm text-gray-500 font-semibold mb-1">أحمر</div>
+                    <div id="redCount" class="text-2xl font-extrabold text-gray-800">0</div>
+                    <div class="text-xs text-gray-400 mt-1">كرتون</div>
+                </div>
+
+                <!-- Seedless -->
+                <div class="result-card bg-white rounded-xl p-5 shadow-lg border-r-4 border-gray-400" style="animation-delay: 0.2s">
+                    <div class="text-3xl mb-2">⚪</div>
+                    <div class="text-sm text-gray-500 font-semibold mb-1">بدون بذر</div>
+                    <div id="seedlessCount" class="text-2xl font-extrabold text-gray-800">0</div>
+                    <div class="text-xs text-gray-400 mt-1">كرتون</div>
+                </div>
+
+                <!-- Bags -->
+                <div class="result-card bg-white rounded-xl p-5 shadow-lg border-r-4 border-amber-600" style="animation-delay: 0.25s">
+                    <div class="text-3xl mb-2">🟤</div>
+                    <div class="text-sm text-gray-500 font-semibold mb-1">أكياس</div>
+                    <div id="bagsCount" class="text-2xl font-extrabold text-gray-800">0</div>
+                    <div class="text-xs text-gray-400 mt-1">كيس</div>
+                </div>
+
+                <!-- Indian -->
+                <div class="result-card bg-white rounded-xl p-5 shadow-lg border-r-4 border-green-400" style="animation-delay: 0.3s">
+                    <div class="text-3xl mb-2">🟢</div>
+                    <div class="text-sm text-gray-500 font-semibold mb-1">هندي</div>
+                    <div id="indianCount" class="text-2xl font-extrabold text-gray-800">0</div>
+                    <div class="text-xs text-gray-400 mt-1">كرتون</div>
+                </div>
+
+            </div>
+
+            <!-- Total Card -->
+            <div class="result-card bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl p-6 shadow-2xl text-white text-center" style="animation-delay: 0.35s">
+                <div class="text-sm font-semibold uppercase tracking-wider mb-2 opacity-90">الإجمالي الكلي</div>
+                <div id="totalCount" class="text-5xl font-extrabold mb-2">0</div>
+                <div class="text-sm opacity-90">كرتون/كيس</div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-3 mt-6">
+                <button 
+                    onclick="copyResults()" 
+                    class="flex-1 bg-white hover:bg-gray-50 text-gray-700 font-bold py-3 px-6 rounded-xl transition-all shadow-md hover:shadow-lg border-2 border-gray-200"
+                >
+                    📋 نسخ النتيجة
+                </button>
+                <button 
+                    onclick="window.print()" 
+                    class="flex-1 bg-white hover:bg-gray-50 text-gray-700 font-bold py-3 px-6 rounded-xl transition-all shadow-md hover:shadow-lg border-2 border-gray-200"
+                >
+                    🖨️ طباعة
+                </button>
+            </div>
+
+            <!-- Details Section -->
+            <div id="detailsSection" class="mt-6 bg-white rounded-2xl p-6 shadow-lg">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">📊 تفاصيل العملاء</h3>
+                <div id="customerDetails" class="space-y-3 text-sm"></div>
+            </div>
+
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMsg" class="hidden bg-red-100 border-r-4 border-red-500 text-red-700 p-4 rounded-xl mb-6" role="alert">
+            <p class="font-bold">⚠️ خطأ</p>
+            <p>الرجاء إدخال بيانات صحيحة</p>
+        </div>
+
+    </div>
+
+    <script>
+        // Convert Arabic numerals to English
+        function convertArabicToEnglish(str) {
+            const arabicNums = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            const englishNums = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            
+            for (let i = 0; i < 10; i++) {
+                str = str.replace(new RegExp(arabicNums[i], 'g'), englishNums[i]);
+            }
+            return str;
+        }
+
+        function calculate() {
+            const input = document.getElementById('inputText').value;
+            
+            if (!input.trim()) {
+                showError();
+                return;
+            }
+
+            hideError();
+
+            // Initialize counters
+            const counts = {
+                yellow: 0,
+                red: 0,
+                seedless: 0,
+                bags: 0,
+                indian: 0
+            };
+
+            const customerData = [];
+            let currentCustomer = null;
+
+            // Process each line
+            const lines = input.split('\n');
+            
+            lines.forEach(line => {
+                line = line.trim();
+                if (!line) return;
+
+                // Check if it's a customer name (has ✅)
+                if (line.includes('✅')) {
+                    if (currentCustomer) {
+                        customerData.push(currentCustomer);
+                    }
+                    currentCustomer = {
+                        name: line.replace('✅', '').trim(),
+                        items: []
+                    };
+                    return;
+                }
+
+                // Convert Arabic numbers to English
+                line = convertArabicToEnglish(line);
+
+                // Extract number from line
+                const numberMatch = line.match(/\d+/);
+                if (!numberMatch) return;
+                
+                const quantity = parseInt(numberMatch[0]);
+                const lowerLine = line.toLowerCase();
+
+                // Match item types
+                let itemType = null;
+                if (lowerLine.includes('اصفر') || lowerLine.includes('أصفر')) {
+                    counts.yellow += quantity;
+                    itemType = '🟡 أصفر';
+                } else if (lowerLine.includes('احمر') || lowerLine.includes('أحمر')) {
+                    counts.red += quantity;
+                    itemType = '🔴 أحمر';
+                } else if (lowerLine.includes('بدون بذر')) {
+                    counts.seedless += quantity;
+                    itemType = '⚪ بدون بذر';
+                } else if (lowerLine.includes('اكياس') || lowerLine.includes('أكياس') || lowerLine.includes('كيس')) {
+                    counts.bags += quantity;
+                    itemType = '🟤 أكياس';
+                } else if (lowerLine.includes('هندي')) {
+                    counts.indian += quantity;
+                    itemType = '🟢 هندي';
+                }
+
+                // Add to customer data
+                if (currentCustomer && itemType) {
+                    currentCustomer.items.push(`${itemType}: ${quantity}`);
+                }
+            });
+
+            // Add last customer
+            if (currentCustomer) {
+                customerData.push(currentCustomer);
+            }
+
+            // Update UI
+            document.getElementById('yellowCount').textContent = counts.yellow;
+            document.getElementById('redCount').textContent = counts.red;
+            document.getElementById('seedlessCount').textContent = counts.seedless;
+            document.getElementById('bagsCount').textContent = counts.bags;
+            document.getElementById('indianCount').textContent = counts.indian;
+
+            const total = counts.yellow + counts.red + counts.seedless + counts.bags + counts.indian;
+            document.getElementById('totalCount').textContent = total;
+
+            // Show customer details
+            displayCustomerDetails(customerData);
+
+            // Show results
+            document.getElementById('results').classList.remove('hidden');
+        }
+
+        function displayCustomerDetails(customers) {
+            const container = document.getElementById('customerDetails');
+            
+            if (customers.length === 0) {
+                container.innerHTML = '<p class="text-gray-500">لا توجد بيانات عملاء</p>';
+                return;
+            }
+
+            container.innerHTML = customers.map(customer => `
+                <div class="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                    <div class="font-bold text-gray-800 mb-1">${customer.name}</div>
+                    <div class="text-gray-600 text-xs">${customer.items.join(' • ')}</div>
+                </div>
+            `).join('');
+        }
+
+        function clearAll() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('results').classList.add('hidden');
+            hideError();
+        }
+
+        function showError() {
+            document.getElementById('errorMsg').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('errorMsg').classList.add('hidden');
+        }
+
+        function copyResults() {
+            const yellow = document.getElementById('yellowCount').textContent;
+            const red = document.getElementById('redCount').textContent;
+            const seedless = document.getElementById('seedlessCount').textContent;
+            const bags = document.getElementById('bagsCount').textContent;
+            const indian = document.getElementById('indianCount').textContent;
+            const total = document.getElementById('totalCount').textContent;
+
+            const text = `📦 حاسبة الكراتين - النتائج:
+
+🟡 أصفر: ${yellow} كرتون
+🔴 أحمر: ${red} كرتون
+⚪ بدون بذر: ${seedless} كرتون
+🟤 أكياس: ${bags} كيس
+🟢 هندي: ${indian} كرتون
+
+📊 الإجمالي الكلي: ${total}`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ تم نسخ النتيجة!');
+            });
+        }
+    </script>
+
+</body>
+</html>
